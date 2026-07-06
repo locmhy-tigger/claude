@@ -1,0 +1,13 @@
+# 線上功能設定（含 Supabase 金鑰）— 請勿提交
+game/config.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# 依賴 / 暫存
+node_modules/
+*.log

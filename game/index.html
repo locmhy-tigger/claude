@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>學霸精靈 · 育成衝關</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="app">
+
+    <!-- ===== HUD (主畫面/衝關顯示) ===== -->
+    <header id="hud" class="hud" hidden>
+        <button class="hud-back" id="hudBack" title="返回">‹</button>
+        <div class="hud-pet">
+            <span class="hud-stage" id="hudStage">寵物蛋</span>
+            <span class="hud-level" id="hudLevel">Lv.1</span>
+        </div>
+        <div class="hud-bars">
+            <div class="hud-bar"><span class="hud-bar-fill exp" id="hudExpFill"></span></div>
+        </div>
+        <div class="hud-stats">
+            <span class="hud-chip coin">🪙 <b id="hudCoins">0</b></span>
+            <span class="hud-chip" id="hudNet" title="連線狀態">⚪ 離線</span>
+            <button class="hud-mute" id="hudMute" title="音效">🔊</button>
+        </div>
+    </header>
+
+    <main id="screens" class="screens">
+
+        <!-- ===== auth 登入 ===== -->
+        <section class="screen" data-screen="auth">
+            <div class="panel center">
+                <div class="logo-big">🥚✨</div>
+                <h1 class="game-title">學霸精靈</h1>
+                <p class="game-tagline">育成 · 衝關 · 中英數 ICT 大挑戰</p>
+                <label class="field">
+                    <span>你的暱稱</span>
+                    <input type="text" id="nickInput" maxlength="12" placeholder="輸入暱稱（例如：小明）">
+                </label>
+                <label class="field">
+                    <span>班級代碼（選填，用於班級排行榜）</span>
+                    <input type="text" id="classInput" maxlength="10" placeholder="例如：3A">
+                </label>
+                <button class="btn btn-primary btn-lg" id="startBtn">開始遊戲</button>
+                <p class="net-hint" id="authNetHint">正在檢查線上連線…</p>
+            </div>
+        </section>
+
+        <!-- ===== title 標題 ===== -->
+        <section class="screen" data-screen="title" hidden>
+            <div class="panel center">
+                <div class="logo-big">🐣</div>
+                <h1 class="game-title">學霸精靈</h1>
+                <p class="game-tagline" id="titleGreet">歡迎回來！</p>
+                <div class="btn-col">
+                    <button class="btn btn-primary btn-lg" id="toHomeBtn">進入育成</button>
+                    <button class="btn btn-ghost" id="toMapBtn">衝關學習</button>
+                    <button class="btn btn-ghost" id="toVersusBtn">競技對戰</button>
+                    <button class="btn btn-ghost" id="toBoardBtn">排行榜</button>
+                </div>
+                <button class="btn-link" id="resetBtn">重置存檔</button>
+            </div>
+        </section>
+
+        <!-- ===== hatch 孵蛋 ===== -->
+        <section class="screen" data-screen="hatch" hidden>
+            <div class="panel center">
+                <h2 class="screen-h">孵化中…</h2>
+                <div class="stage-canvas-wrap small">
+                    <canvas id="hatchCanvas" class="stage-canvas"></canvas>
+                </div>
+                <p class="hatch-text" id="hatchText">輕觸蛋蛋，幫牠破殼而出！</p>
+                <button class="btn btn-primary" id="hatchBtn">👆 敲敲蛋</button>
+            </div>
+        </section>
+
+        <!-- ===== home 育成主畫面 ===== -->
+        <section class="screen" data-screen="home" hidden>
+            <div class="home-stage">
+                <div class="stage-canvas-wrap">
+                    <canvas id="petCanvas" class="stage-canvas"></canvas>
+                </div>
+                <div class="home-meta">
+                    <div class="meter"><label>心情</label><div class="meter-bar"><span id="moodFill"></span></div><em id="moodLabel">🙂</em></div>
+                    <div class="meter"><label>飽足</label><div class="meter-bar"><span id="hungerFill"></span></div></div>
+                    <div class="meter"><label>進化還差</label><div class="evo-hint" id="evoHint">—</div></div>
+                </div>
+            </div>
+            <div class="home-actions">
+                <button class="btn btn-primary" id="playQuizBtn">📚 去衝關賺 EXP</button>
+                <button class="btn btn-secondary" id="feedBtn">🍎 餵食 (20🪙)</button>
+                <button class="btn btn-secondary" id="petPlayBtn">🎈 玩耍</button>
+            </div>
+        </section>
+
+        <!-- ===== map 關卡地圖 ===== -->
+        <section class="screen" data-screen="map" hidden>
+            <h2 class="screen-h">選擇科目</h2>
+            <div class="subject-grid" id="subjectGrid"></div>
+            <div class="stage-list" id="stageList" hidden></div>
+        </section>
+
+        <!-- ===== quiz 作答 ===== -->
+        <section class="screen" data-screen="quiz" hidden>
+            <div class="quiz-top">
+                <span class="quiz-progress" id="quizProgress">第 1 / 5 題</span>
+                <span class="quiz-combo" id="quizCombo"></span>
+                <span class="quiz-score" id="quizScore">0 分</span>
+            </div>
+            <div class="timer-bar"><span id="timerFill"></span></div>
+            <div class="question-card">
+                <p class="question-text" id="questionText">題目</p>
+                <div class="options" id="options"></div>
+            </div>
+        </section>
+
+        <!-- ===== result 結算 ===== -->
+        <section class="screen" data-screen="result" hidden>
+            <div class="panel center">
+                <div class="stars" id="resultStars">★★★</div>
+                <h2 class="screen-h" id="resultTitle">過關！</h2>
+                <div class="result-lines" id="resultLines"></div>
+                <div class="btn-col">
+                    <button class="btn btn-primary" id="resultNextBtn">下一步</button>
+                    <button class="btn btn-ghost" id="resultRetryBtn">再玩一次</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== lobby 對戰大廳 ===== -->
+        <section class="screen" data-screen="lobby" hidden>
+            <h2 class="screen-h">競技對戰</h2>
+            <p class="lobby-net" id="lobbyNet"></p>
+            <label class="field">
+                <span>選擇科目</span>
+                <select id="versusSubject"></select>
+            </label>
+            <div class="btn-col">
+                <button class="btn btn-primary" id="quickMatchBtn">⚡ 快速配對（真人）</button>
+                <div class="room-row">
+                    <input type="text" id="roomCodeInput" maxlength="8" placeholder="房號（邀請同學）">
+                    <button class="btn btn-secondary" id="roomJoinBtn">建立 / 加入房間</button>
+                </div>
+                <button class="btn btn-ghost" id="aiMatchBtn">🤖 與 AI 對手練習</button>
+            </div>
+            <div class="challenge-box">
+                <h3>挑戰碼（離線比分）</h3>
+                <div class="room-row">
+                    <input type="text" id="challengeInput" placeholder="貼上朋友的挑戰碼">
+                    <button class="btn btn-secondary" id="challengeAcceptBtn">接受挑戰</button>
+                </div>
+            </div>
+            <p class="lobby-status" id="lobbyStatus"></p>
+        </section>
+
+        <!-- ===== versus 對戰 ===== -->
+        <section class="screen" data-screen="versus" hidden>
+            <div class="versus-heads">
+                <div class="versus-side me">
+                    <span class="vs-name" id="vsMeName">你</span>
+                    <div class="vs-bar"><span id="vsMeFill"></span></div>
+                    <span class="vs-score" id="vsMeScore">0</span>
+                </div>
+                <span class="vs-vs">VS</span>
+                <div class="versus-side opp">
+                    <span class="vs-name" id="vsOppName">對手</span>
+                    <div class="vs-bar opp"><span id="vsOppFill"></span></div>
+                    <span class="vs-score" id="vsOppScore">0</span>
+                </div>
+            </div>
+            <div class="quiz-top">
+                <span class="quiz-progress" id="vsProgress">第 1 / 6 題</span>
+                <span class="quiz-combo" id="vsCombo"></span>
+            </div>
+            <div class="timer-bar"><span id="vsTimerFill"></span></div>
+            <div class="question-card">
+                <p class="question-text" id="vsQuestionText">題目</p>
+                <div class="options" id="vsOptions"></div>
+            </div>
+        </section>
+
+        <!-- ===== leaderboard 排行榜 ===== -->
+        <section class="screen" data-screen="leaderboard" hidden>
+            <h2 class="screen-h">🏆 排行榜</h2>
+            <div class="tabs" id="lbTabs">
+                <button class="tab active" data-scope="all">全部</button>
+                <button class="tab" data-scope="chinese">中文</button>
+                <button class="tab" data-scope="english">英文</button>
+                <button class="tab" data-scope="math">數學</button>
+                <button class="tab" data-scope="ict">ICT</button>
+            </div>
+            <div class="lb-toggle">
+                <label><input type="checkbox" id="lbClassOnly"> 只看我的班級</label>
+                <span id="lbSource" class="lb-source"></span>
+            </div>
+            <ol class="lb-list" id="lbList"></ol>
+            <button class="btn btn-ghost" id="lbBackBtn">返回</button>
+        </section>
+
+    </main>
+
+    <!-- ===== 解說彈窗 ===== -->
+    <div class="overlay" id="explainOverlay" hidden>
+        <div class="explain-card" id="explainCard">
+            <div class="explain-mark" id="explainMark">✅</div>
+            <p class="explain-title" id="explainTitle">答對了！</p>
+            <p class="explain-body" id="explainBody"></p>
+            <button class="btn btn-primary" id="explainNext">繼續</button>
+        </div>
+    </div>
+
+    <!-- ===== 進化演出 ===== -->
+    <div class="overlay evolve-overlay" id="evolveOverlay" hidden>
+        <div class="evolve-card">
+            <div class="stage-canvas-wrap small">
+                <canvas id="evolveCanvas" class="stage-canvas"></canvas>
+            </div>
+            <h2 class="evolve-title">進化！</h2>
+            <p class="evolve-sub" id="evolveSub">你的精靈進化成「幼體」！</p>
+            <button class="btn btn-primary" id="evolveNext">太棒了</button>
+        </div>
+    </div>
+
+    <!-- ===== 提示 toast ===== -->
+    <div class="toast" id="toast" hidden></div>
+
+</div>
+
+<script src="config.example.js"></script>
+<script>
+    // 範本設定 config.example.js 提供佔位 (=離線)。若使用者建立了 config.js 則覆蓋之。
+    // 用 Promise 讓 game.js 等 config 載入完再判斷線上/離線，避免競態。
+    window.__configReady = new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'config.js';
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); }; // 沒有 config.js → 維持離線
+        document.head.appendChild(s);
+    });
+</script>
+<script src="questions.js"></script>
+<script src="pet.js"></script>
+<script src="render.js"></script>
+<script src="audio.js"></script>
+<script src="compete.js"></script>
+<script src="online.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
