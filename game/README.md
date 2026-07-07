@@ -48,6 +48,12 @@ python3 -m http.server 8000
 
 前端是純靜態檔，任何靜態主機皆可：
 
+- **Zeabur**（已附設定檔，推薦一鍵部署）：
+  1. 到 [zeabur.com](https://zeabur.com) 建立專案 → *Deploy New Service* → *GitHub* → 選本 repo 與分支。
+  2. 根目錄的 **`zbpack.json`** 會讓 Zeabur 以 **static** 模式零建置部署（`build_command` 為空、`output_dir` 為根目錄）。
+  3. 綁定網域後：`https://<app>.zeabur.app/` 是物理練習 App，`https://<app>.zeabur.app/game/` 是本遊戲。
+  4. 若要開線上對戰：因 `game/config.js` 不入版控，請用 Zeabur 服務設定的 **Config file / File mount** 功能把 `config.js` 掛載到 `game/config.js`（內容照 `config.example.js` 填入你的 Supabase URL 與 anon key）。
+  5. 偏好 Docker？把根目錄的 `Dockerfile.zeabur` 改名為 `Dockerfile` 再部署，會以 Caddy 靜態伺服器運行（80 埠）。
 - **Vercel**：`vercel` 專案指向本 repo，Output/根目錄設為專案根，網址加 `/game/` 即可；或把 `game/` 設為根目錄。
 - **Netlify**：拖曳資料夾或連 Git，Publish directory 設為 `game`（或專案根）。
 - **GitHub Pages**：啟用 Pages 指向分支根目錄，訪問 `.../game/`。

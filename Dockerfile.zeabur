@@ -1,0 +1,14 @@
+# 備援部署方案：若不用 Zeabur 的 static 自動偵測 (zbpack.json)，
+# 可把本檔改名為 `Dockerfile` 讓 Zeabur / 任何平台以 Docker 部署。
+#
+#   物理公式練習:  https://<your-app>/
+#   學霸精靈遊戲:  https://<your-app>/game/
+#
+# 注意：線上對戰需另外提供 game/config.js（不入版控），
+# 可在建置前放入專案，或以平台的掛載/Config 檔功能提供。
+
+FROM caddy:2-alpine
+
+COPY . /usr/share/caddy
+
+EXPOSE 80
